@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "test": "jest --ci",
-    "lint": "eslint ."
+    "lint": "eslint --ext .js ."
   },
   "keywords": [],
   "author": "",
