@@ -44,7 +44,7 @@ spec:
   steps:
     - name: lint
       image: node:20-alpine
-      workingDir: $(workspaces.source.path)
+      workingDir: $(workspaces.source.path)/ci-cd-final-project
       script: |
         #!/bin/sh
         set -e
