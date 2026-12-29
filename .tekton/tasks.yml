@@ -1,5 +1,4 @@
 ---
----
 apiVersion: tekton.dev/v1beta1
 kind: Task
 metadata:
@@ -20,20 +19,14 @@ spec:
         runAsUser: 0
       script: |
         #!/usr/bin/env sh
-set -eu
-echo "Eliminando todos los archivos de ${WORKSPACE_SOURCE_PATH} ..."
-# Eliminar cualquier contenido existente del directorio si existe.
-#
-# No solo hacemos "rm -rf ${WORKSPACE_SOURCE_PATH}" porque ${WORKSPACE_SOURCE_PATH} podría ser "/"
-# o la raíz de un volumen montado.
-if [ -d "${WORKSPACE_SOURCE_PATH}" ] ; then
-  # Eliminar archivos y directorios no ocultos
-  rm -rf "${WORKSPACE_SOURCE_PATH:?}"/*
-  # Eliminar archivos y directorios que comienzan con . pero excluyendo ..
-  rm -rf "${WORKSPACE_SOURCE_PATH}"/.[!.]*
-  # Eliminar archivos y directorios que comienzan con .. más cualquier otro carácter
-  rm -rf "${WORKSPACE_SOURCE_PATH}"/..?*
-fi
+        set -eu
+        echo "Eliminando todos los archivos de ${WORKSPACE_SOURCE_PATH} ..."
+
+        if [ -d "${WORKSPACE_SOURCE_PATH}" ]; then
+          rm -rf "${WORKSPACE_SOURCE_PATH:?}"/*
+          rm -rf "${WORKSPACE_SOURCE_PATH}"/.[!.]*
+          rm -rf "${WORKSPACE_SOURCE_PATH}"/..?*
+        fi
 
 ---
 apiVersion: tekton.dev/v1beta1
@@ -53,12 +46,12 @@ spec:
       image: node:20-alpine
       workingDir: $(workspaces.source.path)
       script: |
-             #!/bin/sh
-    set -e
-    echo "Instalando dependencias..."
-    npm ci
-    echo "Ejecutando ESLint..."
-    npm run lint $(params.args)
+        #!/bin/sh
+        set -e
+        echo "Instalando dependencias..."
+        npm ci
+        echo "Ejecutando ESLint..."
+        npm run lint $(params.args)
 
 ---
 apiVersion: tekton.dev/v1beta1
@@ -70,7 +63,7 @@ spec:
     - name: source
   params:
     - name: args
-      description: Argumentos a pasar a jest
+      description: Argumentos a pasar a Jest
       type: string
       default: "-v"
   steps:
@@ -78,9 +71,9 @@ spec:
       image: node:20-alpine
       workingDir: $(workspaces.source.path)
       script: |
-          #!/bin/sh
-  set -e
-  echo "Instalando dependencias..."
-  npm ci
-  echo "Ejecutando pruebas de Jest..."
-  npm test $(params.args)
+        #!/bin/sh
+        set -e
+        echo "Instalando dependencias..."
+        npm ci
+        echo "Ejecutando pruebas de Jest..."
+        npm test $(params.args)
