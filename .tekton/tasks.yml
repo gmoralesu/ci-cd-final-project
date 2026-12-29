@@ -79,3 +79,56 @@ spec:
         npm ci
         echo "Ejecutando pruebas de Jest..."
         npm test $(params.args)
+---
+apiVersion: tekton.dev/v1beta1
+kind: Task
+metadata:
+  name: buildah
+spec:
+  description: Build and push container image using Buildah.
+  params:
+    - name: IMAGE
+      description: Image name to build and push
+      type: string
+  workspaces:
+    - name: source
+  steps:
+    - name: build-and-push
+      image: quay.io/buildah/stable:latest
+      workingDir: $(workspaces.source.path)
+      securityContext:
+        privileged: true
+      script: |
+        #!/bin/sh
+        set -e
+        echo "Building image..."
+        buildah bud -t $(params.IMAGE) .
+        echo "Pushing image..."
+        buildah push $(params.IMAGE)
+
+---
+apiVersion: tekton.dev/v1beta1
+kind: Task
+metadata:
+  name: deploy
+spec:
+  description: Deploy application to OpenShift.
+  params:
+    - name: IMAGE
+      description: Image to deploy
+      type: string
+    - name: DEPLOYMENT
+      description: Deployment name
+      type: string
+    - name: CONTAINER
+      description: Container name
+      type: string
+  steps:
+    - name: deploy
+      image: image-registry.openshift-image-registry.svc:5000/openshift/cli:latest
+      script: |
+        #!/bin/sh
+        set -e
+        echo "Deploying application..."
+        oc set image deployment/$(params.DEPLOYMENT) $(params.CONTAINER)=$(params.IMAGE)
+        oc rollout status deployment/$(params.DEPLOYMENT)        
